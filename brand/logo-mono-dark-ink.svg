@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 48" width="250" height="48" fill="none">
+  <rect width="48" height="48" rx="12" stroke="#131922" stroke-width="2.2" />
+  <g transform="translate(11 10)" stroke="#131922" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2C20.5 2 24.5 4.5 24.5 4.5C24.5 4.5 24.5 13.5 23 18C21 24 13 27 13 27C13 27 5 24 3 18C1.5 13.5 1.5 4.5 1.5 4.5C1.5 4.5 5.5 2 13 2Z" stroke-width="2.5" />
+    <path d="M10.5 10.5L7 14.5L10.5 18.5" stroke-width="2.2" />
+    <path d="M15.5 10.5L19 14.5L15.5 18.5" stroke-width="2.2" />
+  </g>
+  <text x="64" y="32" font-family="Geist, 'Geist Sans', system-ui, sans-serif" font-size="24" font-weight="600" fill="#131922" letter-spacing="-0.035em">CodeShield</text>
+</svg>
