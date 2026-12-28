@@ -54,7 +54,7 @@ Then set `PYTHON_WORKER_URL=http://127.0.0.1:8001` in `.env.local`.
 
 1. Create a [Turso](https://turso.tech) database (or add Turso from the Vercel Marketplace).
 2. Set `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `CODESHIELD_SESSION_SECRET` in the Vercel project.
-3. Import the repo and deploy.
+3. Import the repo, and deploy (if Vercel does not detect the services, set the Framework Preset to **Services**). `vercel.json` runs the Next.js app publicly and the Python worker privately; Vercel sets `PYTHON_WORKER_URL`, so do not set it yourself.
 
 Without the Turso variables the app still boots, but uses a temporary SQLite file: accounts and scans vanish at any time and sign-in can fail between requests.
 

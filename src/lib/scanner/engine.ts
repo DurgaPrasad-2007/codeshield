@@ -52,7 +52,7 @@ async function tryPythonAstWorker(files: CodeFileInput[]): Promise<DetectedFindi
 
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
+    const timer = setTimeout(() => controller.abort(), 5000); // room for a cold start
     const res = await fetch(`${workerUrl.replace(/\/$/, "")}/analyze/python`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
