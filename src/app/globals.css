@@ -1,0 +1,669 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* All neutrals share one hue (258) in both themes. */
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --background: oklch(0.978 0.004 258);
+  --foreground: oklch(0.21 0.02 258);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.02 258);
+  --elevated: oklch(0.964 0.006 258);
+  --muted: oklch(0.935 0.008 258);
+  --muted-foreground: oklch(0.45 0.02 258);
+  --border: oklch(0.89 0.01 258);
+  --primary: oklch(0.52 0.165 42);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.49 0.16 255);
+  --accent-foreground: oklch(0.99 0 0);
+  --success: oklch(0.47 0.13 150);
+  --warning: oklch(0.5 0.11 72);
+  --danger: oklch(0.51 0.2 26);
+  --shadow-overlay: 0 16px 48px oklch(0.21 0.02 258 / 0.18);
+  --shadow-panel: 0 1px 2px oklch(0.21 0.02 258 / 0.05), 0 8px 24px -16px oklch(0.21 0.02 258 / 0.16);
+  --edge-light: oklch(1 0 0 / 0.8);
+  --page-light: oklch(0.7 0.12 45 / 0.09);
+  --blade: 0.45;
+  --syntax-keyword: oklch(0.48 0.18 300);
+}
+
+html[data-theme="dark"] {
+  /* Brighter red than in light, so Critical stays visible and apart from High. */
+  --sev-critical: #cc2533;
+  color-scheme: dark;
+  --background: oklch(0.125 0.01 258);
+  --foreground: oklch(0.94 0.008 258);
+  --card: oklch(0.19 0.013 258);
+  --card-foreground: oklch(0.94 0.008 258);
+  --elevated: oklch(0.235 0.016 258);
+  --muted: oklch(0.26 0.016 258);
+  --muted-foreground: oklch(0.71 0.014 258);
+  --border: oklch(0.86 0.03 258 / 0.13);
+  --primary: oklch(0.71 0.16 45);
+  --primary-foreground: oklch(0.14 0.011 258);
+  --accent: oklch(0.72 0.13 245);
+  --accent-foreground: oklch(0.14 0.011 258);
+  --success: oklch(0.73 0.16 154);
+  --warning: oklch(0.79 0.15 78);
+  --danger: oklch(0.7 0.18 25);
+  --shadow-overlay: 0 16px 48px oklch(0 0 0 / 0.5);
+  --shadow-panel: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px -20px oklch(0 0 0 / 0.7);
+  --edge-light: oklch(1 0 0 / 0.045);
+  --page-light: oklch(0.55 0.11 45 / 0.11);
+  --blade: 0.55;
+  --syntax-keyword: oklch(0.76 0.13 300);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-elevated: var(--elevated);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-keyword: var(--syntax-keyword);
+  /* The logo tile keeps one colour in both themes. */
+  --color-brand: #c2500f;
+  --color-brand-foreground: #ffffff;
+  --color-sev-critical: var(--sev-critical);
+  --color-sev-high: var(--sev-high);
+  --color-sev-medium: var(--sev-medium);
+  --color-sev-low: var(--sev-low);
+  --color-on-sev-strong: var(--on-sev-strong);
+  --color-on-sev-light: var(--on-sev-light);
+  --shadow-overlay: var(--shadow-overlay);
+  --shadow-panel: var(--shadow-panel);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+}
+
+/* Severity is a fixed status scale. Always shown with an icon or a name. */
+:root {
+  --sev-critical: #b80f2a;
+  --sev-high: #e2640f;
+  --sev-medium: #dbab00;
+  --sev-low: #2f6fd6;
+  --on-sev-strong: #ffffff;
+  --on-sev-light: #101218;
+  /* One curve for everything that arrives. */
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    overflow-y: scroll;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  /* One soft light from the top right, fixed so scrolling never shows a seam. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(70rem 40rem at 85% -10%, var(--page-light), transparent 70%);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 32%, transparent);
+  }
+
+  textarea,
+  input {
+    caret-color: var(--primary);
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code,
+  pre,
+  textarea,
+  .font-mono {
+    font-variant-numeric: slashed-zero tabular-nums;
+    font-feature-settings: "zero" 1;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* One control system: 36px on desktop, 44px on touch-sized screens. */
+@layer components {
+  .btn {
+    @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-[color,background-color,border-color,opacity,translate] duration-150 ease-out enabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm:h-9;
+  }
+  .btn-sm {
+    @apply px-3 text-xs sm:h-8;
+  }
+  /* The hero's buttons only. */
+  .btn-lg {
+    @apply h-12 px-4 text-[0.9375rem] sm:h-12;
+  }
+  .btn-ghost {
+    @apply border-transparent text-foreground enabled:hover:bg-muted;
+  }
+  a.btn-ghost:hover {
+    @apply bg-muted;
+  }
+  .btn-icon {
+    @apply w-11 px-0 sm:w-9;
+  }
+  .btn-secondary {
+    @apply bg-card text-foreground enabled:hover:bg-muted;
+  }
+  a.btn-secondary:hover {
+    @apply bg-muted;
+  }
+  .btn-primary {
+    @apply border-transparent bg-primary text-primary-foreground hover:opacity-90;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 6px 14px -10px oklch(0 0 0 / 0.55);
+  }
+  .btn-danger {
+    @apply bg-card text-danger enabled:hover:border-transparent enabled:hover:bg-danger enabled:hover:text-primary-foreground;
+  }
+  .btn-danger-solid {
+    @apply border-transparent bg-danger text-primary-foreground enabled:hover:opacity-90;
+  }
+  .input {
+    @apply h-11 w-full min-w-0 rounded-lg border bg-card px-3 text-base text-foreground placeholder:text-muted-foreground aria-[invalid=true]:border-danger sm:h-9 sm:text-sm;
+  }
+  .card {
+    @apply rounded-2xl border bg-card;
+    box-shadow: inset 0 1px 0 var(--edge-light), var(--shadow-panel);
+  }
+  /* A chosen item in a set (status, filter, sample) is solid ink, never a tint of one hue. */
+  .chip[aria-pressed="true"],
+  .chip[aria-pressed="true"]:enabled:hover {
+    border-color: transparent;
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+  .badge {
+    @apply inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-md border px-2 text-xs font-medium leading-none;
+  }
+  .code-block {
+    @apply whitespace-pre-wrap break-words rounded-lg border bg-background p-3 font-mono text-xs leading-5;
+  }
+  .section-title {
+    @apply text-base font-semibold;
+  }
+  .hint {
+    @apply text-sm text-muted-foreground;
+  }
+}
+
+/* Native dialogs: backdrop and panel fade together. */
+dialog {
+  opacity: 0;
+}
+dialog::backdrop {
+  background: oklch(0.1 0.01 258 / 0.6);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-arrive), overlay 200ms allow-discrete, display 200ms allow-discrete;
+}
+dialog[open],
+dialog[open]::backdrop {
+  opacity: 1;
+}
+/* Panels also move: the drawer slides in, other dialogs settle upward. */
+dialog {
+  transition-property: opacity, translate, overlay, display;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-arrive);
+  transition-behavior: allow-discrete;
+  translate: 0 8px;
+}
+dialog.drawer {
+  translate: -100% 0;
+}
+dialog[open] {
+  translate: 0 0;
+}
+@starting-style {
+  dialog[open] {
+    translate: 0 8px;
+  }
+  dialog.drawer[open] {
+    translate: -100% 0;
+  }
+}
+@starting-style {
+  dialog[open],
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+/* Reserve the scrollbar's space while locked, so nothing shifts behind the dialog. */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Motion. Entrances animate from an already-rendered page, so nothing waits on JavaScript. */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--from);
+  }
+}
+@layer components {
+  /* Opacity only: a transform here would capture the fixed-position toast. */
+  .page-enter {
+    animation: fade 240ms ease-out backwards;
+  }
+  .rise {
+    animation: rise 420ms var(--ease-arrive) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+  .grow-x {
+    transform-origin: left;
+    animation: grow 700ms var(--ease-arrive) backwards;
+  }
+  .flow {
+    animation: flow 1.8s linear 3;
+  }
+  .draw {
+    animation: draw 900ms var(--ease-arrive) backwards;
+  }
+}
+
+/* Illustration motion. It plays once and rests on the complete drawing. */
+@keyframes sweep {
+  from {
+    translate: -152px -88px;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+  }
+}
+@keyframes beam {
+  from {
+    translate: 0 -100%;
+  }
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(-20px 100% -20px -20px);
+  }
+}
+@keyframes travel {
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes check {
+  from {
+    stroke-dashoffset: 40;
+  }
+}
+@layer components {
+  .art-sweep {
+    animation: sweep 1600ms cubic-bezier(0.45, 0, 0.25, 1) 150ms backwards;
+  }
+  .art-lift {
+    animation: lift 600ms var(--ease-arrive) backwards;
+    animation-delay: calc(750ms + var(--i) * 420ms);
+  }
+  .beam {
+    animation: beam 700ms cubic-bezier(0.45, 0, 0.25, 1) both, fade 250ms 700ms reverse forwards;
+  }
+  .reveal {
+    animation: reveal 800ms cubic-bezier(0.45, 0, 0.25, 1) backwards;
+  }
+  .travel {
+    offset-distance: 0%;
+    animation: travel 1.8s linear infinite;
+  }
+  .draw-check path:last-child {
+    stroke-dasharray: 40;
+    animation: check 500ms ease-out backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beam,
+  .travel {
+    display: none;
+  }
+}
+
+/* One light made of four hues. It marks work in progress, the pointer and the hero. */
+:root {
+  --spectrum: var(--danger), var(--primary), var(--syntax-keyword), var(--accent);
+}
+@property --turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes orbit {
+  from {
+    --turn: 0deg;
+    opacity: 0;
+  }
+  12%,
+  75% {
+    opacity: 1;
+  }
+  to {
+    --turn: 360deg;
+    opacity: 0;
+  }
+}
+@keyframes drift {
+  50% {
+    transform: translate(6%, -5%) rotate(25deg) scale(1.08);
+  }
+}
+@keyframes comet {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes land {
+  0%,
+  65% {
+    opacity: 0;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ripple {
+  from {
+    box-shadow: 0 0 0 0 var(--success);
+  }
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+@layer components {
+  select.input {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23808793' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+  }
+  /* A travelling rim of light: one pass each time it is mounted. */
+  .orbit {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(from var(--turn), transparent 0deg, var(--spectrum), transparent 200deg);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: orbit 1600ms cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+  /* The scan light: one blade from blue to orange through the hero art. */
+  .blade {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 52%;
+    width: 26%;
+    pointer-events: none;
+    rotate: 32deg;
+    background: linear-gradient(90deg, transparent, var(--accent) 35%, var(--primary) 65%, transparent);
+    mask: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+    filter: blur(28px);
+    opacity: var(--blade);
+    animation: drift 8s ease-in-out 2;
+  }
+  .comet {
+    stroke-dasharray: 16 100;
+    animation: comet 1.8s cubic-bezier(0.45, 0, 0.55, 1) 3 both;
+  }
+  .land {
+    opacity: 0;
+    animation: land 1.8s ease-out 3;
+  }
+  .ripple {
+    animation: ripple 700ms ease-out;
+  }
+}
+/* Hairline grid behind the hero, fading out from the art. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: min(52rem, calc(100svh - 7rem));
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 100% 4rem,
+    linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 4rem 100%;
+  mask: radial-gradient(60% 70% at 75% 40%, #000, transparent 75%);
+}
+/* The card edge lights up where the pointer is. */
+@layer components {
+  .card {
+    position: relative;
+  }
+}
+@media (hover: hover) {
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: radial-gradient(16rem circle at var(--mx, 50%) var(--my, 50%), var(--primary), var(--syntax-keyword) 35%, var(--accent) 55%, transparent 75%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 250ms ease-out;
+  }
+  .card:hover::after {
+    opacity: 1;
+  }
+}
+/* Theme change spreads from the button. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit,
+  .comet,
+  .land {
+    display: none;
+  }
+}
+
+/* The 3D finding stack on Overview. Flat on touch and narrow screens. */
+.stack > li {
+  transition: transform 320ms var(--ease-arrive);
+}
+@media (min-width: 64rem) and (hover: hover) {
+  .stage {
+    perspective: 1400px;
+  }
+  .stack {
+    transform-style: preserve-3d;
+    transform: rotateX(calc(5deg + var(--ry, 0) * -5deg)) rotateY(calc(-9deg + var(--rx, 0) * 8deg));
+    transition: transform 500ms var(--ease-arrive);
+  }
+  .stack > li {
+    transform: translateZ(calc(var(--d) * -46px)) translateX(calc(var(--d) * 14px));
+  }
+  .stack > li:hover,
+  .stack > li:focus-within {
+    transform: translateZ(calc(var(--d) * -46px + 34px)) translateX(calc(var(--d) * 14px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  dialog::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Landing page */
+@layer components {
+  .landing-title {
+    @apply max-w-[18ch] text-balance text-4xl font-semibold tracking-[-0.04em] sm:text-5xl;
+  }
+  .landing-lead {
+    @apply mt-4 max-w-[52ch] text-base leading-relaxed text-muted-foreground;
+  }
+}
+/* Sections settle into place as they scroll in. Browsers without scroll timelines just show them. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-up {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}
+
+/* Help, privacy and terms */
+.prose-page {
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}
+.prose-page section {
+  scroll-margin-top: 5rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.prose-page h2 {
+  margin-bottom: 0.75rem;
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.prose-page ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose-page ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.prose-page table {
+  margin-top: 1rem;
+  width: 100%;
+  max-width: 20rem;
+  text-align: left;
+}
+.prose-page th,
+.prose-page td {
+  padding-block: 0.375rem;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.prose-page th {
+  color: var(--foreground);
+}
+.prose-page details {
+  border-bottom: 1px solid var(--border);
+}
+.prose-page summary {
+  cursor: pointer;
+  padding-block: 0.875rem;
+  color: var(--foreground);
+  font-weight: 500;
+}
+.prose-page details p {
+  padding-bottom: 0.875rem;
+}

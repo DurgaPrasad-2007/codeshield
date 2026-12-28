@@ -50,6 +50,14 @@ uvicorn app:app --host 127.0.0.1 --port 8001
 
 Then set `PYTHON_WORKER_URL=http://127.0.0.1:8001` in `.env.local`.
 
+## Deploy to Vercel
+
+1. Create a [Turso](https://turso.tech) database (or add Turso from the Vercel Marketplace).
+2. Set `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `CODESHIELD_SESSION_SECRET` in the Vercel project.
+3. Import the repo and deploy.
+
+Without the Turso variables the app still boots, but uses a temporary SQLite file: accounts and scans vanish at any time and sign-in can fail between requests.
+
 ## Accounts
 
 Sign up at `/signup`. Each account has a private workspace; the first account also receives any data created before accounts existed. There is no password reset (it needs an email service).
